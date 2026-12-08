@@ -1,0 +1,338 @@
+#include <graphics.h>
+#include <conio.h>
+#include <stdio.h>
+
+void drawRoad(int move);
+void drawCar(int x, int y, int color);
+
+int main()
+{
+    int gd = DETECT, gm;
+    initgraph(&gd, &gm, "");
+
+    setbkcolor(BLACK);
+
+    char key;
+    int exitGame = 0;
+
+    while(exitGame == 0)
+    {
+        // ================= START SCREEN =================
+        cleardevice();
+
+        setcolor(YELLOW);
+        settextstyle(BOLD_FONT, HORIZ_DIR, 3);
+        outtextxy(90, 70, "MINI CAR RACING");
+
+        setcolor(LIGHTGREEN);
+        settextstyle(BOLD_FONT, HORIZ_DIR, 2);
+        outtextxy(210, 210, "S - START GAME");
+
+        setcolor(YELLOW);
+        outtextxy(250, 270, "E - EXIT");
+
+        setcolor(LIGHTGREEN);
+        settextstyle(BOLD_FONT, HORIZ_DIR, 1);
+        outtextxy(190, 340, "PRESS S TO START OR E TO EXIT");
+
+        key = getch();
+
+        if(key == 'e' || key == 'E')
+            break;
+
+        if(key != 's' && key != 'S')
+            continue;
+
+
+        // ================= GAME START =================
+
+        int restart = 1;
+
+        while(restart == 1 && exitGame == 0)
+        {
+            restart = 0;
+
+            int carX = 300;
+            int carY = 330;
+
+            int enemyX = 200;
+            int enemyY = -70;
+
+            int score = 0;
+            int lane = 0;
+            int move = 0;
+            int gameOver = 0;
+
+            char scoreText[30];
+
+            while(gameOver == 0)
+            {
+                cleardevice();
+
+                // ================= KEY CONTROL =================
+
+                if(kbhit())
+                {
+                    key = getch();
+
+                    if(key == 'a' || key == 'A')
+                        carX -= 50;
+
+                    if(key == 'd' || key == 'D')
+                        carX += 50;
+
+                    if(key == 'r' || key == 'R')
+                    {
+                        restart = 1;
+                        break;
+                    }
+
+                    if(key == 'e' || key == 'E')
+                    {
+                        exitGame = 1;
+                        break;
+                    }
+
+
+                    // ================= PAUSE =================
+
+                    if(key == 'p' || key == 'P')
+                    {
+                        cleardevice();
+
+                        setcolor(YELLOW);
+                        settextstyle(BOLD_FONT, HORIZ_DIR, 3);
+                        outtextxy(155, 70, "GAME PAUSED");
+
+                        setcolor(LIGHTGREEN);
+                        settextstyle(BOLD_FONT, HORIZ_DIR, 2);
+                        outtextxy(225, 200, "P - RESUME");
+
+                        setcolor(YELLOW);
+                        outtextxy(220, 260, "R - RESTART");
+
+                        setcolor(LIGHTGREEN);
+                        outtextxy(250, 320, "E - EXIT");
+
+                        while(1)
+                        {
+                            key = getch();
+
+                            if(key == 'p' || key == 'P')
+                                break;
+
+                            if(key == 'r' || key == 'R')
+                            {
+                                restart = 1;
+                                break;
+                            }
+
+                            if(key == 'e' || key == 'E')
+                            {
+                                exitGame = 1;
+                                break;
+                            }
+                        }
+
+                        if(restart == 1 || exitGame == 1)
+                            break;
+                    }
+                }
+
+
+                // Keep player's car inside road
+                if(carX < 190)
+                    carX = 190;
+
+                if(carX > 410)
+                    carX = 410;
+
+
+                // ================= DRAW OBJECTS =================
+
+                drawRoad(move);
+
+                drawCar(carX, carY, GREEN);
+                drawCar(enemyX, enemyY, RED);
+
+
+                // ================= SCORE =================
+
+                sprintf(scoreText, "SCORE : %d", score);
+
+                setcolor(YELLOW);
+                settextstyle(BOLD_FONT, HORIZ_DIR, 2);
+                outtextxy(20, 15, scoreText);
+
+
+                // ================= CONTROLS =================
+
+                setcolor(LIGHTGREEN);
+                settextstyle(BOLD_FONT, HORIZ_DIR, 1);
+
+                outtextxy(120, 425,
+                          "A = LEFT   D = RIGHT   P = PAUSE");
+
+                setcolor(YELLOW);
+
+                outtextxy(165, 450,
+                          "R = RESTART      E = EXIT");
+
+
+                // Move enemy downward
+                enemyY += 8;
+
+
+                // Move road lines
+                move += 8;
+
+                if(move >= 80)
+                    move = 0;
+
+
+                // Enemy passes screen
+                if(enemyY > 410)
+                {
+                    enemyY = -70;
+
+                    score++;
+
+                    lane++;
+
+                    if(lane > 2)
+                        lane = 0;
+
+                    if(lane == 0)
+                        enemyX = 200;
+
+                    else if(lane == 1)
+                        enemyX = 300;
+
+                    else
+                        enemyX = 400;
+                }
+
+
+                // ================= COLLISION =================
+
+                if(enemyY + 70 >= carY &&
+                   enemyY <= carY + 70 &&
+                   enemyX < carX + 40 &&
+                   enemyX + 40 > carX)
+                {
+                    gameOver = 1;
+                }
+
+
+                // Animation speed
+                delay(40);
+            }
+
+
+            if(exitGame == 1)
+                break;
+
+            if(restart == 1)
+                continue;
+
+
+            // ================= GAME OVER =================
+
+            if(gameOver == 1)
+            {
+                cleardevice();
+
+                setcolor(YELLOW);
+                settextstyle(BOLD_FONT, HORIZ_DIR, 3);
+                outtextxy(180, 70, "GAME OVER");
+
+                sprintf(scoreText,
+                        "FINAL SCORE : %d",
+                        score);
+
+                setcolor(LIGHTGREEN);
+                settextstyle(BOLD_FONT, HORIZ_DIR, 2);
+                outtextxy(210, 170, scoreText);
+
+
+                setcolor(YELLOW);
+                outtextxy(220, 240, "R - RESTART");
+
+                setcolor(LIGHTGREEN);
+                outtextxy(200, 290, "S - START MENU");
+
+                setcolor(YELLOW);
+                outtextxy(250, 340, "E - EXIT");
+
+
+                key = getch();
+
+                if(key == 'r' || key == 'R')
+                    restart = 1;
+
+                else if(key == 'e' || key == 'E')
+                    exitGame = 1;
+            }
+        }
+    }
+
+    closegraph();
+
+    return 0;
+}
+
+
+// ================= DRAW ROAD =================
+
+void drawRoad(int move)
+{
+    setcolor(WHITE);
+
+    // Left road boundary
+    line(150, 0, 150, 410);
+
+    // Right road boundary
+    line(490, 0, 490, 410);
+
+    // Moving center road lines
+    for(int y = -80 + move; y < 410; y += 80)
+    {
+        line(320, y, 320, y + 40);
+    }
+}
+
+
+// ================= DRAW MINI CAR =================
+
+void drawCar(int x, int y, int color)
+{
+    // Car body
+    setcolor(color);
+
+    rectangle(x, y,
+              x + 40, y + 70);
+
+    setfillstyle(SOLID_FILL, color);
+
+    floodfill(x + 20,
+              y + 35,
+              color);
+
+
+    // Car windows
+    setcolor(WHITE);
+
+    rectangle(x + 7, y + 10,
+              x + 33, y + 25);
+
+    rectangle(x + 7, y + 45,
+              x + 33, y + 58);
+
+
+    // Wheels
+    circle(x - 3, y + 18, 5);
+    circle(x - 3, y + 52, 5);
+
+    circle(x + 43, y + 18, 5);
+    circle(x + 43, y + 52, 5);
+}
